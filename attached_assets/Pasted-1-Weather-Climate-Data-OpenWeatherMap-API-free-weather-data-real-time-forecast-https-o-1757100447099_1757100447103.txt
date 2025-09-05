@@ -1,0 +1,66 @@
+1. Weather & Climate Data
+OpenWeatherMap API – free weather data, real-time + forecast.
+🔗 https://openweathermap.org/api
+
+IMD (India Meteorological Department) Open Data – rainfall, temperature, forecasts.
+🔗 https://mausam.imd.gov.in/
+
+Usage: weather-based crop advisory (e.g., “Rain expected tomorrow, don’t spray pesticide today”).
+
+2. Soil & Fertilizer Data
+ICAR (Indian Council of Agricultural Research) Soil Health Data – nutrient maps, state-wise data.
+🔗 http://www.icar.org.in/
+
+Soil Health Card Scheme Dataset (Govt. of India) – soil test data (pH, NPK, organic matter).
+🔗 https://soilhealth.dac.gov.in/
+
+Usage: fertilizer recommendations, soil health advisories.
+
+3. Crop & Pest/Disease Data
+PlantVillage Dataset (by Penn State University) – ~50,000+ labeled plant disease images.
+🔗 https://plantvillage.psu.edu/
+
+ICRISAT Crop Advisory Data – cropping patterns, best practices.
+🔗 https://www.icrisat.org/resources/
+
+CABI Crop Protection Compendium (limited open access) – pest/disease profiles.
+🔗 https://www.cabi.org/cpc
+
+Usage: pest detection (image uploads), crop-specific advisory rules.
+
+4. Market Price Data
+AgMarkNet (Government of India) – mandi price dataset for 3,000+ markets.
+🔗 https://agmarknet.gov.in/
+
+FAOSTAT (UN Food & Agriculture Org.) – global crop price and production stats.
+🔗 https://www.fao.org/faostat/en/#home
+
+Usage: display daily/weekly crop prices → helps farmers decide when/where to sell.
+
+5. Community & Shopkeeper Tips (New Layer)
+Since no open dataset exists, you’ll create a custom collection:
+
+Farmers’ and shopkeepers’ entries stored in Supabase / Firebase.
+
+Fields: shopkeeperID, tipText, upvotes, creditsEarned, region.
+
+Usage: demo feature for hackathon → shows how local wisdom + ratings can be structured as a dataset.
+
+6. Translation & Multilingual Support
+Hugging Face NLLB (No Language Left Behind) Models – AI translation for 50+ Indian languages.
+🔗 https://huggingface.co/facebook/nllb-200-distilled-600M
+
+Google Translate API – fallback, quick integration.
+🔗 https://cloud.google.com/translate
+
+Usage: auto-translate advisory into farmers’ regional language + voice support.
+
+7. Feedback & Usage Analytics
+Build your own lightweight dataset:
+
+Farmer feedback: advisoryID, rating, comments.
+
+Shopkeeper reputation: credits, number of trusted posts.
+
+Usage: show judges you have a feedback loop → system improves over time.
+
