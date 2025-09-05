@@ -122,7 +122,7 @@ export default function CameraModal({ isOpen, onClose, sessionId }: CameraModalP
   return (
     <>
       <Dialog open={isOpen} onOpenChange={handleClose}>
-        <DialogContent className="max-w-md mx-auto h-[90vh] flex flex-col p-0">
+        <DialogContent className="max-w-md mx-auto h-[90vh] flex flex-col p-0 [&>button]:hidden">
           {/* Header */}
           <DialogHeader className="bg-primary text-primary-foreground px-4 py-4 flex-shrink-0">
             <div className="flex items-center justify-between">
