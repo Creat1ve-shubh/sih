@@ -8,7 +8,7 @@ import WeatherAlert from "@/components/weather-alert";
 import VoiceChatModal from "@/components/voice-chat-modal";
 import CameraModal from "@/components/camera-modal";
 import LanguageSwitcher from "@/components/language-switcher";
-import { useTranslations } from "@/contexts/language-context";
+import { useLanguage } from "@/contexts/language-context";
 import { useLocation } from "wouter";
 
 export default function Home() {
@@ -16,7 +16,11 @@ export default function Home() {
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [sessionId] = useState(() => localStorage.getItem("krishimitra_session") || "");
   const [, setLocation] = useLocation();
-  const t = useTranslations();
+  const { language, setLanguage, t } = useLanguage();
+  
+  const toggleLanguage = () => {
+    setLanguage(language === 'hi' ? 'en' : 'hi');
+  };
 
   // Fetch weather data
   const { data: weather } = useQuery({

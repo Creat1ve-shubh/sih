@@ -1,10 +1,10 @@
 import { Link, useLocation } from "wouter";
 import { Home, MessageCircle, Camera, TrendingUp, Leaf, CloudRain, Bug, Users } from "lucide-react";
-import { useTranslations } from "@/contexts/language-context";
+import { useLanguage } from "@/contexts/language-context";
 
 export default function BottomNavigation() {
   const [location] = useLocation();
-  const t = useTranslations();
+  const { t } = useLanguage();
 
   const navItems = [
     { path: "/", label: t.common.home, icon: Home, testId: "nav-home" },
