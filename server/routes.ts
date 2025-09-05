@@ -15,8 +15,28 @@ import {
 import { 
   getCurrentMarketPrices, 
   getMarketTrends,
-  getRecommendedSellingTime 
+  getRecommendedSellingTime,
+  getCropMarketData
 } from "./services/market";
+import { 
+  getSoilTestResult, 
+  getFertilizerRecommendations, 
+  getSoilHealthData 
+} from "./services/soil";
+import { 
+  detectPestDisease, 
+  getPestDiseaseByRegion, 
+  getPestDiseaseByCrop,
+  searchPestDisease 
+} from "./services/pest-disease";
+import { 
+  getCommunityTips, 
+  submitTip, 
+  rateTip, 
+  getShopkeeperProfile,
+  getTopShopkeepers,
+  searchTips 
+} from "./services/community";
 import { 
   insertChatMessageSchema, 
   insertDiseaseAnalysisSchema,
@@ -276,6 +296,220 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(recommendations);
     } catch (error) {
       res.status(500).json({ error: "Failed to generate crop recommendations" });
+    }
+  });
+
+  // Soil health and fertilizer endpoints
+  app.get("/api/soil/health", async (req, res) => {
+    try {
+      const location = req.query.location as string || "Delhi";
+      const soilData = await getSoilHealthData(location);
+      res.json(soilData);
+    } catch (error) {
+      console.error("Soil health error:", error);
+      res.status(500).json({ error: "Failed to fetch soil health data" });
+    }
+  });
+
+  app.get("/api/soil/test", async (req, res) => {
+    try {
+      const location = req.query.location as string || "Delhi";
+      const cropType = req.query.cropType as string || "wheat";
+      const testResult = await getSoilTestResult(location, cropType);
+      res.json(testResult);
+    } catch (error) {
+      console.error("Soil test error:", error);
+      res.status(500).json({ error: "Failed to get soil test results" });
+    }
+  });
+
+  app.get("/api/fertilizer/recommendations", async (req, res) => {
+    try {
+      const location = req.query.location as string || "Delhi";
+      const cropType = req.query.cropType as string || "wheat";
+      const soilData = await getSoilHealthData(location);
+      const recommendations = await getFertilizerRecommendations(soilData, cropType);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Fertilizer recommendations error:", error);
+      res.status(500).json({ error: "Failed to get fertilizer recommendations" });
+    }
+  });
+
+  // Enhanced pest and disease detection endpoints
+  app.post("/api/pest-disease/detect", upload.single("image"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "Image is required for analysis" });
+      }
+
+      const { cropType, location } = req.body;
+      const base64Image = req.file.buffer.toString('base64');
+      
+      const analysis = await detectPestDisease(base64Image, cropType, location);
+      
+      // Save analysis to database
+      await storage.createDiseaseAnalysis({
+        sessionId: req.body.sessionId || 'anonymous',
+        imageUrl: `data:image/jpeg;base64,${base64Image.slice(0, 100)}...`, // Truncated for storage
+        analysis: analysis as any,
+        confidence: analysis.confidence.toString(),
+        recommendations: analysis.recommendations as any
+      });
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error("Pest disease detection error:", error);
+      res.status(500).json({ error: "Failed to analyze image for pests and diseases" });
+    }
+  });
+
+  app.get("/api/pest-disease/region/:region", async (req, res) => {
+    try {
+      const pestDiseases = await getPestDiseaseByRegion(req.params.region);
+      res.json(pestDiseases);
+    } catch (error) {
+      console.error("Pest disease by region error:", error);
+      res.status(500).json({ error: "Failed to get pest and disease data for region" });
+    }
+  });
+
+  app.get("/api/pest-disease/crop/:crop", async (req, res) => {
+    try {
+      const pestDiseases = await getPestDiseaseByCrop(req.params.crop);
+      res.json(pestDiseases);
+    } catch (error) {
+      console.error("Pest disease by crop error:", error);
+      res.status(500).json({ error: "Failed to get pest and disease data for crop" });
+    }
+  });
+
+  app.get("/api/pest-disease/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ error: "Search query is required" });
+      }
+      
+      const results = await searchPestDisease(query);
+      res.json(results);
+    } catch (error) {
+      console.error("Pest disease search error:", error);
+      res.status(500).json({ error: "Failed to search pest and disease database" });
+    }
+  });
+
+  // Community tips endpoints
+  app.get("/api/community/tips", async (req, res) => {
+    try {
+      const { region, category, cropType, limit } = req.query;
+      const tips = await getCommunityTips(
+        region as string,
+        category as string,
+        cropType as string,
+        limit ? parseInt(limit as string) : 20
+      );
+      res.json(tips);
+    } catch (error) {
+      console.error("Community tips error:", error);
+      res.status(500).json({ error: "Failed to fetch community tips" });
+    }
+  });
+
+  app.post("/api/community/tips", async (req, res) => {
+    try {
+      const tipData = req.body;
+      
+      if (!tipData.shopkeeperId || !tipData.shopkeeperName || !tipData.tipText) {
+        return res.status(400).json({ error: "Shopkeeper ID, name, and tip text are required" });
+      }
+      
+      const newTip = await submitTip(tipData);
+      res.status(201).json(newTip);
+    } catch (error) {
+      console.error("Submit tip error:", error);
+      res.status(500).json({ error: "Failed to submit tip" });
+    }
+  });
+
+  app.post("/api/community/tips/:tipId/rate", async (req, res) => {
+    try {
+      const { tipId } = req.params;
+      const { farmerId, rating, comment } = req.body;
+      
+      if (!farmerId || !rating) {
+        return res.status(400).json({ error: "Farmer ID and rating are required" });
+      }
+      
+      const updatedTip = await rateTip(tipId, farmerId, rating, comment);
+      if (!updatedTip) {
+        return res.status(404).json({ error: "Tip not found" });
+      }
+      
+      res.json(updatedTip);
+    } catch (error) {
+      console.error("Rate tip error:", error);
+      res.status(500).json({ error: "Failed to rate tip" });
+    }
+  });
+
+  app.get("/api/community/shopkeepers/:shopkeeperId", async (req, res) => {
+    try {
+      const profile = await getShopkeeperProfile(req.params.shopkeeperId);
+      if (!profile) {
+        return res.status(404).json({ error: "Shopkeeper not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error("Shopkeeper profile error:", error);
+      res.status(500).json({ error: "Failed to fetch shopkeeper profile" });
+    }
+  });
+
+  app.get("/api/community/shopkeepers", async (req, res) => {
+    try {
+      const { region, limit } = req.query;
+      const shopkeepers = await getTopShopkeepers(
+        region as string,
+        limit ? parseInt(limit as string) : 10
+      );
+      res.json(shopkeepers);
+    } catch (error) {
+      console.error("Top shopkeepers error:", error);
+      res.status(500).json({ error: "Failed to fetch top shopkeepers" });
+    }
+  });
+
+  app.get("/api/community/search", async (req, res) => {
+    try {
+      const { q, region, category } = req.query;
+      if (!q) {
+        return res.status(400).json({ error: "Search query is required" });
+      }
+      
+      const results = await searchTips(q as string, region as string, category as string);
+      res.json(results);
+    } catch (error) {
+      console.error("Search tips error:", error);
+      res.status(500).json({ error: "Failed to search community tips" });
+    }
+  });
+
+  // Enhanced market data endpoint
+  app.get("/api/market/crop/:crop", async (req, res) => {
+    try {
+      const { crop } = req.params;
+      const { location } = req.query;
+      
+      const marketData = await getCropMarketData(crop, location as string);
+      if (!marketData) {
+        return res.status(404).json({ error: "Market data not found for this crop" });
+      }
+      
+      res.json(marketData);
+    } catch (error) {
+      console.error("Crop market data error:", error);
+      res.status(500).json({ error: "Failed to fetch crop market data" });
     }
   });
 

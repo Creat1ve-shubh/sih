@@ -7,6 +7,10 @@ export interface MarketPrice {
   location: string;
   market: string;
   lastUpdated: Date;
+  marketType?: 'wholesale' | 'retail' | 'mandi';
+  variety?: string;
+  quality?: string;
+  volume?: number;
 }
 
 export interface MarketTrend {
@@ -14,6 +18,25 @@ export interface MarketTrend {
   prices: { date: string; price: number }[];
   trend: 'up' | 'down' | 'stable';
   prediction: string;
+}
+
+export interface CropMarketData {
+  crop: string;
+  currentPrice: number;
+  unit: string;
+  location: string;
+  variety: string;
+  quality: string;
+  marketType: string;
+  trend: 'up' | 'down' | 'stable';
+  changePercent: number;
+  volume: number;
+  priceHistory: { date: string; price: number; volume?: number }[];
+  forecast: {
+    nextWeek: number;
+    nextMonth: number;
+    confidence: number;
+  };
 }
 
 export async function getCurrentMarketPrices(location: string = "Delhi"): Promise<MarketPrice[]> {
@@ -34,7 +57,11 @@ export async function getCurrentMarketPrices(location: string = "Delhi"): Promis
         change: 50,
         changePercent: "+2.5%",
         location,
-        market: "Local Mandi",
+        market: "APMC Mandi",
+        marketType: "wholesale",
+        variety: "PBW 343",
+        quality: "FAQ",
+        volume: 2500,
         lastUpdated: new Date()
       },
       {
@@ -44,7 +71,25 @@ export async function getCurrentMarketPrices(location: string = "Delhi"): Promis
         change: -35,
         changePercent: "-1.2%",
         location,
-        market: "Local Mandi",
+        market: "APMC Mandi",
+        marketType: "wholesale",
+        variety: "Basmati 1121",
+        quality: "A Grade",
+        volume: 1800,
+        lastUpdated: new Date()
+      },
+      {
+        crop: "Cotton",
+        price: 6850,
+        unit: "per quintal",
+        change: 120,
+        changePercent: "+1.8%",
+        location,
+        market: "Cotton Market",
+        marketType: "wholesale",
+        variety: "Bt Cotton",
+        quality: "Medium Staple",
+        volume: 800,
         lastUpdated: new Date()
       },
       {
@@ -54,7 +99,11 @@ export async function getCurrentMarketPrices(location: string = "Delhi"): Promis
         change: 45,
         changePercent: "+5.8%",
         location,
-        market: "Local Mandi",
+        market: "Vegetable Market",
+        marketType: "retail",
+        variety: "Red Onion",
+        quality: "Good",
+        volume: 1200,
         lastUpdated: new Date()
       },
       {
@@ -64,7 +113,11 @@ export async function getCurrentMarketPrices(location: string = "Delhi"): Promis
         change: -80,
         changePercent: "-6.2%",
         location,
-        market: "Local Mandi", 
+        market: "Vegetable Market", 
+        marketType: "retail",
+        variety: "Hybrid",
+        quality: "Good",
+        volume: 950,
         lastUpdated: new Date()
       },
       {
@@ -74,7 +127,39 @@ export async function getCurrentMarketPrices(location: string = "Delhi"): Promis
         change: 15,
         changePercent: "+2.3%",
         location,
-        market: "Local Mandi",
+        market: "Vegetable Market",
+        marketType: "retail",
+        variety: "Jyoti",
+        quality: "Medium",
+        volume: 2200,
+        lastUpdated: new Date()
+      },
+      {
+        crop: "Mustard",
+        price: 5420,
+        unit: "per quintal",
+        change: 85,
+        changePercent: "+1.6%",
+        location,
+        market: "Oilseed Market",
+        marketType: "wholesale",
+        variety: "RH 30",
+        quality: "FAQ",
+        volume: 600,
+        lastUpdated: new Date()
+      },
+      {
+        crop: "Sugarcane",
+        price: 340,
+        unit: "per quintal",
+        change: 8,
+        changePercent: "+2.4%",
+        location,
+        market: "Sugar Mill",
+        marketType: "wholesale",
+        variety: "Co 0238",
+        quality: "Good",
+        volume: 15000,
         lastUpdated: new Date()
       }
     ];
@@ -89,8 +174,8 @@ export async function getCurrentMarketPrices(location: string = "Delhi"): Promis
 export async function getMarketTrends(crop: string, location: string = "Delhi"): Promise<MarketTrend | null> {
   try {
     // Generate sample trend data - in production this would come from historical market APIs
-    const dates = [];
-    const prices = [];
+    const dates: string[] = [];
+    const prices: number[] = [];
     const basePrice = 2000;
     
     for (let i = 30; i >= 0; i--) {
@@ -184,5 +269,54 @@ export async function getRecommendedSellingTime(crop: string, location: string =
       reasoning: "Unable to generate recommendation",
       bestDays: []
     };
+  }
+}
+
+export async function getCropMarketData(crop: string, location: string = "Delhi"): Promise<CropMarketData | null> {
+  try {
+    const currentPrices = await getCurrentMarketPrices(location);
+    const trend = await getMarketTrends(crop, location);
+    
+    const cropPrice = currentPrices.find(p => p.crop.toLowerCase() === crop.toLowerCase());
+    if (!cropPrice || !trend) {
+      return null;
+    }
+
+    // Generate price history
+    const priceHistory = trend.prices.map(p => ({
+      date: p.date,
+      price: p.price,
+      volume: Math.floor(Math.random() * 1000) + 500
+    }));
+
+    // Generate simple forecast
+    const recentPrices = trend.prices.slice(-5).map(p => p.price);
+    const avgRecent = recentPrices.reduce((a, b) => a + b) / recentPrices.length;
+    const nextWeekForecast = avgRecent + (Math.random() - 0.5) * 100;
+    const nextMonthForecast = avgRecent + (Math.random() - 0.5) * 200;
+
+    const changePercent = parseFloat(cropPrice.changePercent.replace(/[^-\d.]/g, ''));
+
+    return {
+      crop: cropPrice.crop,
+      currentPrice: cropPrice.price,
+      unit: cropPrice.unit,
+      location: cropPrice.location,
+      variety: cropPrice.variety || "Standard",
+      quality: cropPrice.quality || "Good",
+      marketType: cropPrice.marketType || "mandi",
+      trend: trend.trend,
+      changePercent,
+      volume: cropPrice.volume || 0,
+      priceHistory,
+      forecast: {
+        nextWeek: Math.round(nextWeekForecast),
+        nextMonth: Math.round(nextMonthForecast),
+        confidence: Math.random() * 0.3 + 0.7 // 70-100% confidence
+      }
+    };
+  } catch (error) {
+    console.error("Crop market data error:", error);
+    return null;
   }
 }

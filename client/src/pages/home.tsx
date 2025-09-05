@@ -7,14 +7,16 @@ import { getCurrentWeather, getWeatherAlerts, getMarketPrices, getWeatherForecas
 import WeatherAlert from "@/components/weather-alert";
 import VoiceChatModal from "@/components/voice-chat-modal";
 import CameraModal from "@/components/camera-modal";
+import LanguageSwitcher from "@/components/language-switcher";
+import { useTranslations } from "@/contexts/language-context";
 import { useLocation } from "wouter";
 
 export default function Home() {
   const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
-  const [language, setLanguage] = useState("en");
   const [sessionId] = useState(() => localStorage.getItem("krishimitra_session") || "");
   const [, setLocation] = useLocation();
+  const t = useTranslations();
 
   // Fetch weather data
   const { data: weather } = useQuery({
@@ -40,39 +42,35 @@ export default function Home() {
     queryFn: () => getWeatherForecast(),
   });
 
-  const toggleLanguage = () => {
-    setLanguage(prev => prev === "en" ? "hi" : "en");
-  };
-
   const quickActions = [
     {
       icon: Mic,
-      title: language === "hi" ? "आवाज़ चैट" : "Voice Chat",
-      subtitle: language === "hi" ? "प्रश्न पूछें" : "Ask questions",
+      title: t.chat.voiceInput,
+      subtitle: t.home.askExpert,
       color: "text-primary",
       action: () => setIsVoiceChatOpen(true),
       testId: "quick-action-voice"
     },
     {
       icon: Camera,
-      title: language === "hi" ? "फसल स्कैन" : "Scan Crop",
-      subtitle: language === "hi" ? "रोग पहचानें" : "Detect diseases", 
+      title: t.home.scanCrop,
+      subtitle: t.pestDisease.detectIssues, 
       color: "text-chart-2",
       action: () => setIsCameraOpen(true),
       testId: "quick-action-camera"
     },
     {
       icon: TrendingUp,
-      title: language === "hi" ? "बाज़ार भाव" : "Market Prices",
-      subtitle: language === "hi" ? "वर्तमान दरें" : "Current rates",
+      title: t.market.currentPrices,
+      subtitle: t.home.viewMarket,
       color: "text-chart-3",
       action: () => setLocation("/market"),
       testId: "quick-action-market"
     },
     {
       icon: Cloud,
-      title: language === "hi" ? "मौसम" : "Weather",
-      subtitle: language === "hi" ? "7-दिन पूर्वानुमान" : "7-day forecast",
+      title: t.weather.forecast,
+      subtitle: t.weather.thisWeek,
       color: "text-chart-4",
       action: () => setLocation("/weather"),
       testId: "quick-action-weather"
