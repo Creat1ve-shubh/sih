@@ -1,0 +1,284 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { 
+  generateChatResponse, 
+  analyzeDiseaseImage, 
+  transcribeAudio,
+  generateCropRecommendations 
+} from "./services/openai";
+import { 
+  getCurrentWeather, 
+  getWeatherForecast, 
+  getWeatherAlerts 
+} from "./services/weather";
+import { 
+  getCurrentMarketPrices, 
+  getMarketTrends,
+  getRecommendedSellingTime 
+} from "./services/market";
+import { 
+  insertChatMessageSchema, 
+  insertDiseaseAnalysisSchema,
+  insertUserSessionSchema,
+  insertWeatherAlertSchema
+} from "@shared/schema";
+import multer from "multer";
+
+// Configure multer for file uploads
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // User session management
+  app.post("/api/sessions", async (req, res) => {
+    try {
+      const sessionData = insertUserSessionSchema.parse(req.body);
+      const session = await storage.createUserSession(sessionData);
+      res.json(session);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid session data" });
+    }
+  });
+
+  app.get("/api/sessions/:id", async (req, res) => {
+    try {
+      const session = await storage.getUserSession(req.params.id);
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+      res.json(session);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch session" });
+    }
+  });
+
+  // Chat functionality
+  app.post("/api/chat", async (req, res) => {
+    try {
+      const { sessionId, content, language = "en" } = req.body;
+      
+      if (!sessionId || !content) {
+        return res.status(400).json({ error: "Session ID and content are required" });
+      }
+
+      // Save user message
+      const userMessage = await storage.createChatMessage({
+        sessionId,
+        content,
+        role: "user",
+        language
+      });
+
+      // Get previous messages for context
+      const previousMessages = await storage.getChatMessages(sessionId);
+      const context = previousMessages
+        .slice(-5) // Last 5 messages for context
+        .map(msg => `${msg.role}: ${msg.content}`);
+
+      // Generate AI response
+      const aiResponse = await generateChatResponse(content, language, context);
+      
+      // Save AI response
+      const assistantMessage = await storage.createChatMessage({
+        sessionId,
+        content: aiResponse.content,
+        role: "assistant", 
+        language: aiResponse.language
+      });
+
+      res.json({
+        userMessage,
+        assistantMessage,
+        response: aiResponse.content
+      });
+    } catch (error) {
+      console.error("Chat error:", error);
+      res.status(500).json({ error: "Failed to process chat message" });
+    }
+  });
+
+  app.get("/api/chat/:sessionId", async (req, res) => {
+    try {
+      const messages = await storage.getChatMessages(req.params.sessionId);
+      res.json(messages);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch chat history" });
+    }
+  });
+
+  // Voice transcription
+  app.post("/api/transcribe", upload.single("audio"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "Audio file is required" });
+      }
+
+      const transcription = await transcribeAudio(req.file.buffer);
+      res.json({ text: transcription });
+    } catch (error) {
+      console.error("Transcription error:", error);
+      res.status(500).json({ error: "Failed to transcribe audio" });
+    }
+  });
+
+  // Disease analysis
+  app.post("/api/analyze-disease", upload.single("image"), async (req, res) => {
+    try {
+      const { sessionId } = req.body;
+      
+      if (!req.file || !sessionId) {
+        return res.status(400).json({ error: "Image file and session ID are required" });
+      }
+
+      // Convert buffer to base64
+      const base64Image = req.file.buffer.toString('base64');
+      
+      // Analyze image
+      const analysis = await analyzeDiseaseImage(base64Image);
+      
+      // Save analysis result
+      const diseaseAnalysis = await storage.createDiseaseAnalysis({
+        sessionId,
+        imageUrl: `data:${req.file.mimetype};base64,${base64Image}`,
+        analysis: analysis as any,
+        confidence: analysis.confidence.toString(),
+        recommendations: analysis.treatment as any
+      });
+
+      res.json({
+        analysis: diseaseAnalysis,
+        result: analysis
+      });
+    } catch (error) {
+      console.error("Disease analysis error:", error);
+      res.status(500).json({ error: "Failed to analyze image" });
+    }
+  });
+
+  app.get("/api/disease-analysis/:sessionId", async (req, res) => {
+    try {
+      const analyses = await storage.getDiseaseAnalysis(req.params.sessionId);
+      res.json(analyses);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch disease analyses" });
+    }
+  });
+
+  // Weather endpoints
+  app.get("/api/weather", async (req, res) => {
+    try {
+      const { location = "Delhi" } = req.query;
+      const weather = await getCurrentWeather(location as string);
+      res.json(weather);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch weather data" });
+    }
+  });
+
+  app.get("/api/weather/forecast", async (req, res) => {
+    try {
+      const { location = "Delhi" } = req.query;
+      const forecast = await getWeatherForecast(location as string);
+      res.json(forecast);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch weather forecast" });
+    }
+  });
+
+  app.get("/api/weather/alerts", async (req, res) => {
+    try {
+      const { location = "Delhi" } = req.query;
+      const alerts = await getWeatherAlerts(location as string);
+      
+      // Save alerts to storage
+      for (const alert of alerts) {
+        await storage.createWeatherAlert({
+          location: location as string,
+          alertType: alert.type,
+          title: alert.title,
+          description: alert.description,
+          severity: alert.severity,
+          active: true
+        });
+      }
+      
+      res.json(alerts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch weather alerts" });
+    }
+  });
+
+  app.post("/api/weather/alerts/:id/dismiss", async (req, res) => {
+    try {
+      await storage.dismissWeatherAlert(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to dismiss alert" });
+    }
+  });
+
+  // Market prices endpoints
+  app.get("/api/market/prices", async (req, res) => {
+    try {
+      const { location = "Delhi" } = req.query;
+      const prices = await getCurrentMarketPrices(location as string);
+      
+      // Save to storage
+      const insertPrices = prices.map(price => ({
+        crop: price.crop,
+        location: price.location,
+        price: price.price.toString(),
+        change: price.changePercent,
+        unit: price.unit
+      }));
+      
+      await storage.updateMarketPrices(insertPrices);
+      res.json(prices);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch market prices" });
+    }
+  });
+
+  app.get("/api/market/trends/:crop", async (req, res) => {
+    try {
+      const { location = "Delhi" } = req.query;
+      const trends = await getMarketTrends(req.params.crop, location as string);
+      res.json(trends);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch market trends" });
+    }
+  });
+
+  app.get("/api/market/selling-recommendation/:crop", async (req, res) => {
+    try {
+      const { location = "Delhi" } = req.query;
+      const recommendation = await getRecommendedSellingTime(req.params.crop, location as string);
+      res.json(recommendation);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get selling recommendation" });
+    }
+  });
+
+  // Crop recommendations
+  app.post("/api/crop/recommendations", async (req, res) => {
+    try {
+      const { soilType, season, location, farmSize } = req.body;
+      
+      if (!soilType || !season || !location) {
+        return res.status(400).json({ error: "Soil type, season, and location are required" });
+      }
+
+      const recommendations = await generateCropRecommendations(soilType, season, location, farmSize);
+      res.json(recommendations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate crop recommendations" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
