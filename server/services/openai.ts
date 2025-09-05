@@ -58,7 +58,12 @@ export async function generateChatResponse(
     };
   } catch (error) {
     console.error("OpenAI chat error:", error);
-    throw new Error("Failed to generate response. Please try again.");
+    
+    // Return mock response when API fails
+    return {
+      content: "Hey i am still in the prototype phase and do not have access to AI models yet",
+      language
+    };
   }
 }
 

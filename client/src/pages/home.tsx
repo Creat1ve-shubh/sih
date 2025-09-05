@@ -134,6 +134,7 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage: `linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 100%), url(${farmerHeroImage})`,
+            backgroundPosition: '50% 20%'
           }}
         />
         
