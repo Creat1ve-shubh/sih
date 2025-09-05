@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Mic, Camera, TrendingUp, Cloud, Sprout, Bug, Leaf, Sun, CloudRain, User, Award, ChevronRight } from "lucide-react";
+import farmerHeroImage from "@/assets/farmer-hero.png";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
@@ -125,17 +126,27 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="hero-gradient relative overflow-hidden px-4 py-8">
-        <div className="relative z-10">
+    <div className="min-h-screen bg-white">
+      {/* Modern Hero Section */}
+      <section className="relative overflow-hidden bg-white">
+        {/* Hero Image Background */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: `linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 100%), url(${farmerHeroImage})`,
+          }}
+        />
+        
+        <div className="relative z-10 px-6 py-12">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-8">
             <div className="flex items-center space-x-3">
-              <Sprout className="w-8 h-8 text-white" />
+              <div className="w-10 h-10 bg-[#A7F432] rounded-xl flex items-center justify-center">
+                <Sprout className="w-6 h-6 text-black" />
+              </div>
               <div>
-                <h1 className="text-xl font-bold text-white">KrishiMitra</h1>
-                <p className="text-xs text-white/80">
+                <h1 className="text-2xl font-bold text-white">KrishiMitra</h1>
+                <p className="text-sm text-white/80">
                   {language === "hi" ? "स्मार्ट फसल सलाहकार" : "Smart Crop Advisory"}
                 </p>
               </div>
@@ -143,40 +154,41 @@ export default function Home() {
             <Button
               variant="ghost"
               onClick={toggleLanguage}
-              className="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-md text-sm font-medium text-white border-white/20"
+              className="bg-[#A7F432] hover:bg-[#A7F432]/90 text-black font-medium px-4 py-2 rounded-xl"
               data-testid="language-toggle"
             >
               {language === "hi" ? "हिं" : "EN"}
             </Button>
           </div>
 
-          {/* Hero Content */}
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-white mb-2">
-              {language === "hi" ? "आज के भाव और मौसम देखें" : "Today's Prices & Weather"}
+          {/* Welcome Message */}
+          <div className="mb-8">
+            <h2 className="text-lg font-medium text-white/90 mb-2">
+              {language === "hi" ? "नमस्कार, किसान भाई" : "Good morning, Farmer"}
             </h2>
-            <p className="text-white/90 text-sm mb-4">
+            <h3 className="text-3xl font-bold text-white mb-4">
+              {language === "hi" ? "आज के भाव और मौसम" : "Today's Prices & Weather"}
+            </h3>
+            <p className="text-white/80 text-base leading-relaxed mb-6">
               {language === "hi" 
-                ? "फसल बेचने से पहले मादाम देखना ज़रूरी है, उतना ही यह ऐप।" 
-                : "Check market rates before selling, this app is just as essential."}
+                ? "फसल बेचने से पहले मंडी भाव देखना जरूरी है। यह ऐप आपकी मदद करेगा।" 
+                : "Check market rates before selling your crops. This app will help you make smart decisions."}
             </p>
+            
+            {/* Primary CTA Button */}
             <Button 
-              className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold px-6"
+              className="bg-[#A7F432] hover:bg-[#A7F432]/90 text-black font-bold px-8 py-3 rounded-xl text-lg shadow-lg"
               onClick={() => setLocation("/market")}
               data-testid="view-prices-cta"
             >
-              {language === "hi" ? "देखें अभी" : "View Now"}
-              <ChevronRight className="ml-2 w-4 h-4" />
+              {language === "hi" ? "मंडी भाव देखें" : "View Market Prices"}
+              <ChevronRight className="ml-2 w-5 h-5" />
             </Button>
           </div>
         </div>
         
-        {/* Decorative farmer illustration area */}
-        <div className="absolute right-4 top-4 bottom-4 w-32 opacity-20">
-          <div className="w-full h-full bg-white/10 rounded-lg flex items-center justify-center">
-            <User className="w-16 h-16 text-white" />
-          </div>
-        </div>
+        {/* Decorative overlay gradient */}
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white to-transparent" />
       </section>
 
       {/* Weather Alerts */}
@@ -184,118 +196,141 @@ export default function Home() {
         <WeatherAlert key={alert.id} alert={alert} />
       ))}
 
-      {/* Today's Weather Timeline */}
-      <section className="px-4 mt-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-foreground">
+      {/* Today's Weather */}
+      <section className="px-6 mt-8">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-black">
             {language === "hi" ? "आज का मौसम" : "Today's Weather"}
           </h2>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setLocation("/weather")}
-            className="text-primary font-medium"
+            className="text-[#A7F432] font-medium hover:text-[#A7F432]/80"
           >
-            {language === "hi" ? "पूरा देखें" : "View Full"}
+            {language === "hi" ? "सभी देखें" : "See all"}
           </Button>
         </div>
         
-        <Card className="shadow-sm overflow-hidden">
+        <Card className="bg-white rounded-2xl shadow-sm border-0 overflow-hidden">
           <CardContent className="p-0">
             {weather && (
-              <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-green-50">
-                <div className="flex items-center space-x-4">
-                  {getWeatherIcon(weather.description)}
-                  <div>
-                    <p className="text-2xl font-bold text-foreground">{weather.temperature}°C</p>
-                    <p className="text-sm text-muted-foreground capitalize">{weather.description}</p>
+              <div className="p-6 bg-gradient-to-br from-[#A7F432]/10 to-[#A7F432]/5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-16 h-16 bg-[#A7F432]/20 rounded-2xl flex items-center justify-center">
+                      {getWeatherIcon(weather.description)}
+                    </div>
+                    <div>
+                      <p className="text-3xl font-bold text-black">{weather.temperature}°C</p>
+                      <p className="text-base text-gray-600 capitalize">{weather.description}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="text-right text-sm text-muted-foreground">
-                  <p>{language === "hi" ? "नमी" : "Humidity"}: {weather.humidity}%</p>
-                  <p>{language === "hi" ? "हवा" : "Wind"}: {weather.windSpeed} km/h</p>
+                  <div className="text-right space-y-1">
+                    <div className="text-sm text-gray-600">
+                      <p>{language === "hi" ? "नमी" : "Humidity"}: <span className="font-medium text-black">{weather.humidity}%</span></p>
+                      <p>{language === "hi" ? "हवा" : "Wind"}: <span className="font-medium text-black">{weather.windSpeed} km/h</span></p>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
             
             {/* Weather Timeline */}
-            <div className="weather-timeline custom-scroll px-4">
-              {forecast.slice(0, 5).map((day: any, index: number) => {
-                const hours = ['8 AM', '11 AM', '2 PM', '5 PM', '8 PM'];
-                const temps = [28, 31, 29, 26, 24];
-                return (
-                  <div key={index} className="weather-timeline-item">
-                    <p className="text-xs text-muted-foreground mb-2">{hours[index] || '8 AM'}</p>
-                    {getWeatherIcon(day.description)}
-                    <p className="font-semibold text-sm mt-2">{temps[index] || day.temperature.max}°</p>
-                  </div>
-                );
-              })}
+            <div className="p-4 border-t border-gray-100">
+              <div className="flex justify-between overflow-x-auto space-x-4">
+                {forecast.slice(0, 5).map((day: any, index: number) => {
+                  const hours = ['8 AM', '11 AM', '2 PM', '5 PM', '8 PM'];
+                  const temps = [28, 31, 29, 26, 24];
+                  return (
+                    <div key={index} className="flex flex-col items-center space-y-2 min-w-[60px]">
+                      <p className="text-xs text-gray-500 font-medium">{hours[index] || '8 AM'}</p>
+                      <div className="w-8 h-8 flex items-center justify-center">
+                        {getWeatherIcon(day.description)}
+                      </div>
+                      <p className="font-bold text-sm text-black">{temps[index] || day.temperature.max}°</p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </CardContent>
         </Card>
       </section>
 
-      {/* Market Prices Section */}
-      <section className="px-4 mt-6">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-foreground">
-            {language === "hi" ? "आज के मंडी भाव" : "Today's Market Prices"}
+      {/* Market Prices */}
+      <section className="px-6 mt-8">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-black">
+            {language === "hi" ? "मंडी भाव" : "Market Prices"}
           </h2>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setLocation("/market")}
-            className="text-primary font-medium"
+            className="text-[#A7F432] font-medium hover:text-[#A7F432]/80"
             data-testid="view-all-prices"
           >
-            {language === "hi" ? "सभी देखें" : "View All"}
+            {language === "hi" ? "सभी देखें" : "See all"}
           </Button>
         </div>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           {marketPrices.slice(0, 4).map((price, index) => (
-            <Card key={index} className="shadow-sm">
-              <CardContent className="p-3">
-                <div className="flex items-center space-x-2 mb-2">
-                  <div className="w-6 h-6 bg-primary/10 rounded-md flex items-center justify-center">
-                    <Sprout className="w-3 h-3 text-primary" />
+            <Card key={index} className="bg-white rounded-2xl shadow-sm border-0 p-5">
+              <CardContent className="p-0">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className="w-10 h-10 bg-[#A7F432]/20 rounded-xl flex items-center justify-center">
+                    <Sprout className="w-5 h-5 text-[#A7F432]" />
                   </div>
-                  <p className="font-medium text-sm text-foreground">{price.crop}</p>
+                  <p className="font-semibold text-base text-black">{price.crop}</p>
                 </div>
-                <p className="text-lg font-bold text-foreground">₹{price.price}</p>
-                <p className={`text-xs ${
-                  price.change > 0 ? 'price-up' : price.change < 0 ? 'price-down' : 'price-neutral'
-                }`}>
-                  {price.changePercent}
-                </p>
+                <div className="space-y-1">
+                  <p className="text-2xl font-bold text-black">₹{price.price.toLocaleString()}</p>
+                  <p className={`text-sm font-medium ${
+                    price.change > 0 ? 'text-green-600' : price.change < 0 ? 'text-red-500' : 'text-gray-500'
+                  }`}>
+                    {price.changePercent}
+                  </p>
+                  <p className="text-xs text-gray-500">{price.unit}</p>
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* Community Tips Section */}
-      <section className="px-4 mt-6">
-        <h2 className="text-lg font-semibold mb-3 text-foreground">
-          {language === "hi" ? "समुदायी टिप्स" : "Community Tips"}
-        </h2>
+      {/* Community Tips */}
+      <section className="px-6 mt-8">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-black">
+            {language === "hi" ? "किसान टिप्स" : "Farmer Tips"}
+          </h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation("/community")}
+            className="text-[#A7F432] font-medium hover:text-[#A7F432]/80"
+          >
+            {language === "hi" ? "सभी देखें" : "See all"}
+          </Button>
+        </div>
         
-        <div className="space-y-3">
+        <div className="space-y-4">
           {communityTips.map((tip, index) => (
-            <Card key={index} className="shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-start space-x-3">
-                  <div className="farmer-avatar">
-                    {tip.avatar}
+            <Card key={index} className="bg-white rounded-2xl shadow-sm border-0">
+              <CardContent className="p-5">
+                <div className="flex items-start space-x-4">
+                  <div className="w-12 h-12 bg-[#A7F432]/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <span className="text-lg font-bold text-[#A7F432]">{tip.avatar}</span>
                   </div>
                   <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-1">
-                      <p className="font-medium text-sm text-foreground">{tip.name}</p>
-                      <span className="text-xs text-muted-foreground">•</span>
-                      <p className="text-xs text-muted-foreground">{tip.location}</p>
+                    <div className="flex items-center space-x-2 mb-2">
+                      <p className="font-bold text-base text-black">{tip.name}</p>
+                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <p className="text-sm text-gray-500">{tip.location}</p>
                     </div>
-                    <p className="text-sm text-muted-foreground">{tip.tip}</p>
+                    <p className="text-sm text-gray-700 leading-relaxed">{tip.tip}</p>
                   </div>
                 </div>
               </CardContent>
@@ -304,58 +339,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Government Schemes Section */}
-      <section className="px-4 mt-6">
-        <h2 className="text-lg font-semibold mb-3 text-foreground">
-          {language === "hi" ? "सरकारी की टिप्स" : "Government Tips"}
+      {/* Government Schemes */}
+      <section className="px-6 mt-8">
+        <h2 className="text-xl font-bold mb-4 text-black">
+          {language === "hi" ? "सरकारी योजनाएं" : "Government Schemes"}
         </h2>
         
-        <div className="space-y-3">
-          <Card className="shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-start space-x-3">
-                <div className="w-10 h-10 bg-accent/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <span className="text-sm font-bold text-accent-foreground">₹</span>
+        <div className="space-y-4">
+          <Card className="bg-[#A7F432]/5 rounded-2xl border-0">
+            <CardContent className="p-5">
+              <div className="flex items-start space-x-4">
+                <div className="w-12 h-12 bg-[#A7F432]/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <span className="text-lg font-bold text-[#A7F432]">₹</span>
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <p className="font-medium text-sm text-foreground">PM-KISAN</p>
-                    <Button size="sm" className="scheme-badge text-xs px-2 py-1 h-auto">
-                      {language === "hi" ? "नेमादिक सहायता सीधे खातों" : "Direct financial assistance"}
-                    </Button>
+                  <div className="flex items-center space-x-2 mb-2">
+                    <p className="font-bold text-lg text-black">PM-KISAN</p>
+                    <div className="bg-[#A7F432]/20 text-[#A7F432] text-xs px-3 py-1 rounded-lg font-medium">
+                      {language === "hi" ? "सिधी सहायता" : "Direct Help"}
+                    </div>
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-gray-700 mb-3">
                     {language === "hi" 
-                      ? "किसानों को प्रतिवर्ष ₹6000 की वित्तीय सहायता"
-                      : "₹6000 annual financial support for farmers"}
+                      ? "हर साल ₹6,000 सिधे आपके खाते में"
+                      : "₹6,000 directly to your account every year"}
                   </p>
-                  <Button variant="ghost" size="sm" className="p-0 h-auto text-primary text-xs mt-1">
-                    {language === "hi" ? "और पढ़ें" : "Learn more"} →
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-start space-x-3">
-                <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Sprout className="w-5 h-5 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <p className="font-medium text-sm text-foreground">
-                      {language === "hi" ? "कृषि मित्र जीव" : "Krishi Mitri Jeev"}
-                    </p>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {language === "hi" 
-                      ? "मुकुल सीत कान्धे व सलाह।" 
-                      : "Free soil testing and advice."}
-                  </p>
-                  <Button variant="ghost" size="sm" className="p-0 h-auto text-primary text-xs mt-1">
-                    {language === "hi" ? "और पढ़ें" : "Learn more"} →
+                  <Button variant="ghost" size="sm" className="p-0 h-auto text-[#A7F432] text-sm font-medium hover:text-[#A7F432]/80">
+                    {language === "hi" ? "और जानें" : "Learn more"} →
                   </Button>
                 </div>
               </div>
@@ -364,49 +374,56 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Bottom Section with Call to Action */}
-      <section className="px-4 mt-6 mb-24">
-        <h2 className="text-lg font-semibold mb-3 text-foreground">
-          {language === "hi" ? "हमारे किसान क्या कहते हैं" : "What Our Farmers Say"}
+      {/* Quick Actions Grid */}
+      <section className="px-6 mt-8">
+        <h2 className="text-xl font-bold mb-4 text-black">
+          {language === "hi" ? "क्या करना चाहते हैं?" : "What would you like to do?"}
         </h2>
-        
-        <Card className="shadow-sm mb-6">
-          <CardContent className="p-4 text-center">
-            <div className="mb-3">
-              <div className="farmer-avatar mx-auto mb-2">
-                {language === "hi" ? "अ" : "A"}
-              </div>
-              <p className="font-medium text-sm text-foreground">
-                {language === "hi" ? "अरुण कुमार" : "Arun Kumar"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {language === "hi" ? "बिहार" : "Bihar"}
-              </p>
-            </div>
-            <p className="text-sm text-muted-foreground italic">
-              {language === "hi" 
-                ? "\"इस ऐप से बहुत फायदा हुआ है। अब सही समय पर फसल बेच पाता हूं।\"" 
-                : "\"This app has been very helpful. Now I can sell crops at the right time.\""}
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Quick Actions Grid */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4 mb-8">
           {quickActions.map(({ icon: Icon, title, subtitle, color, action, testId }) => (
             <Button
               key={testId}
               variant="outline"
               onClick={action}
-              className="bg-card hover:bg-muted border border-border rounded-xl p-4 h-auto flex flex-col items-center text-center transition-colors shadow-sm"
+              className="bg-white hover:bg-gray-50 border-0 rounded-2xl p-6 h-auto flex flex-col items-center text-center transition-all shadow-sm hover:shadow-md"
               data-testid={testId}
             >
-              <Icon className={`w-6 h-6 ${color} mb-2`} />
-              <p className="font-medium text-sm text-foreground">{title}</p>
-              <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>
+              <div className="w-12 h-12 bg-[#A7F432]/20 rounded-xl flex items-center justify-center mb-3">
+                <Icon className="w-6 h-6 text-[#A7F432]" />
+              </div>
+              <p className="font-bold text-sm text-black mb-1">{title}</p>
+              <p className="text-xs text-gray-600">{subtitle}</p>
             </Button>
           ))}
         </div>
+      </section>
+
+      {/* Testimonial */}
+      <section className="px-6 mt-8 mb-24">
+        <h2 className="text-xl font-bold mb-4 text-black">
+          {language === "hi" ? "किसान क्या कहते हैं" : "What Farmers Say"}
+        </h2>
+        
+        <Card className="bg-white rounded-2xl shadow-sm border-0 mb-6">
+          <CardContent className="p-6 text-center">
+            <div className="mb-4">
+              <div className="w-16 h-16 bg-[#A7F432]/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                <span className="text-xl font-bold text-[#A7F432]">{language === "hi" ? "अ" : "A"}</span>
+              </div>
+              <p className="font-bold text-lg text-black">
+                {language === "hi" ? "अरुण कुमार" : "Arun Kumar"}
+              </p>
+              <p className="text-sm text-gray-500">
+                {language === "hi" ? "बिहार" : "Bihar"}
+              </p>
+            </div>
+            <p className="text-base text-gray-700 leading-relaxed italic">
+              {language === "hi" 
+                ? "\"इस ऐप से बहुत फायदा हुआ है। अब सही वक्त पर फसल बेचता हूं।\"" 
+                : "\"This app is amazing! Now I always know the best time to sell my crops and get good prices.\""}
+            </p>
+          </CardContent>
+        </Card>
       </section>
 
       {/* Modals */}

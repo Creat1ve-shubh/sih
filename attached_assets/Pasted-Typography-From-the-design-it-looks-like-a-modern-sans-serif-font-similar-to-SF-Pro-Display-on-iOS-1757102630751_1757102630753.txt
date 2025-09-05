@@ -1,0 +1,107 @@
+Typography
+From the design, it looks like a modern sans-serif font (similar to SF Pro Display on iOS or Inter on web). The hierarchy is clear:
+
+Headings (Large & Bold)
+
+Example: “$3,200.00” balance, “Good morning, Terry”
+
+Likely 18–24px, Bold/Medium weight
+
+Used for important numbers, headers, greetings
+
+Subheadings / Section Titles
+
+Example: “Your cards”, “Transactions”, “Personal info”
+
+16–18px, Medium weight
+
+Used for labels, section headers
+
+Body Text / Secondary Info
+
+Example: email, phone number, transaction details
+
+14–16px, Regular/Medium weight
+
+Used for descriptive text, metadata
+
+Small / Caption Text
+
+Example: “October 17, 09:00 PM”, “See all”
+
+12–14px, Regular
+
+Used for timestamps, secondary links, helper text
+
+Color Palette & Usage by Component Type
+1. Primary Colors
+Green (#A7F432 – neon/lime green style)
+
+Used for card background, highlights, positive numbers
+
+Represents trust, finance, growth
+
+Black (#000000 or near black)
+
+Used for primary text, buttons ("Add money")
+
+Ensures high readability
+
+2. Neutral Colors
+White (#FFFFFF)
+
+Background for screens and profile sections
+
+Creates clean, minimal contrast
+
+Light Gray (#F5F5F7 / #E5E5E5 approx.)
+
+Used for backgrounds, dividers, inactive icons
+
+Provides subtle separation
+
+Dark Gray (#333333 / #4A4A4A)
+
+Used for secondary text (transaction details, labels)
+
+Reduces visual noise vs. full black
+
+3. Accent / Feedback Colors
+Green Accent (#28A745 or similar)
+
+Used for positive values (+$1.65)
+
+Indicates profit/credit
+
+Red Accent (#DC3545 or similar)
+
+Used for negative values (-$44.80)
+
+Indicates loss/debit
+
+Yellow (#FFD700 or pale yellow)
+
+Used sparingly (icons, notifications)
+
+Component Breakdown
+Balance Card → White background, bold black text, large typography
+
+Cards (Debit/Credit) → Branded bright green background (primary highlight)
+
+Transactions → White background, black text, green/red accents for amounts
+
+Buttons (Primary) → Solid black with white text, rounded corners
+
+Profile Info → White background, gray dividers, black text hierarchy
+
+✅ In short:
+
+Font: SF Pro Display / Inter (Sans-serif)
+
+Primary color: Neon Green (#A7F432)
+
+Secondary: Black (#000), White (#FFF), Light Gray (#F5F5F7)
+
+Accents: Green (#28A745), Red (#DC3545), Yellow (#FFD700)
+
+Hierarchy: Large bold headers → medium labels → smaller body text → tiny captions

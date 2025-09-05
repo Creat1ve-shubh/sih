@@ -319,8 +319,8 @@ export default function CommunityPage() {
     queryKey: ['/api/community/tips', selectedCategory, selectedRegion],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (selectedCategory) params.append('category', selectedCategory);
-      if (selectedRegion) params.append('region', selectedRegion);
+      if (selectedCategory && selectedCategory !== 'all_categories') params.append('category', selectedCategory);
+      if (selectedRegion && selectedRegion !== 'all_regions') params.append('region', selectedRegion);
       
       const response = await fetch(`/api/community/tips?${params.toString()}`);
       if (!response.ok) throw new Error('Failed to fetch tips');
@@ -332,7 +332,7 @@ export default function CommunityPage() {
     queryKey: ['/api/community/shopkeepers', selectedRegion],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (selectedRegion) params.append('region', selectedRegion);
+      if (selectedRegion && selectedRegion !== 'all_regions') params.append('region', selectedRegion);
       
       const response = await fetch(`/api/community/shopkeepers?${params.toString()}`);
       if (!response.ok) throw new Error('Failed to fetch shopkeepers');
@@ -364,7 +364,7 @@ export default function CommunityPage() {
                   <SelectValue placeholder="All regions..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Regions</SelectItem>
+                  <SelectItem value="all_regions">All Regions</SelectItem>
                   <SelectItem value="punjab">Punjab</SelectItem>
                   <SelectItem value="gujarat">Gujarat</SelectItem>
                   <SelectItem value="uttar pradesh">Uttar Pradesh</SelectItem>
@@ -380,7 +380,7 @@ export default function CommunityPage() {
                   <SelectValue placeholder="All categories..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Categories</SelectItem>
+                  <SelectItem value="all_categories">All Categories</SelectItem>
                   <SelectItem value="fertilizer">Fertilizers</SelectItem>
                   <SelectItem value="pest-control">Pest Control</SelectItem>
                   <SelectItem value="seeds">Seeds</SelectItem>
